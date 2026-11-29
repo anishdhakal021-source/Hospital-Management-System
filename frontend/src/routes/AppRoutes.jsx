@@ -39,6 +39,12 @@ import Users from "../pages/Users/Users";
 import UserRegistration from "../pages/Users/UserRegistration";
 import UserDetails from "../pages/Users/UserDetails";
 import EditUser from "../pages/Users/EditUser";
+import Billing from "../pages/Billing/Billing";
+import CreateInvoice from "../pages/Billing/CreateInvoice";
+import InvoiceDetails from "../pages/Billing/InvoiceDetails";
+import EditInvoice from "../pages/Billing/EditInvoice";
+import CreateInvoiceItem from "../pages/Billing/CreateInvoiceItem";
+import EditInvoiceItem from "../pages/Billing/EditInvoiceItem";
 
 const SectionEntry = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -122,6 +128,14 @@ const AppRoutes = () => {
           <Route path="/medicine-batches" element = {<MedicineBatches />}/>
           <Route path="/medicine-batches/new" element = {<CreateMedicineBatch />}/>
           <Route path="/medicine-batches/:id/edit" element = {<EditMedicineBatch />}/>
+
+          <Route path="/billing" element={<Billing />} />
+          <Route path="/billing/new" element={<CreateInvoice />} />
+          <Route path="/billing/:id" element={<InvoiceDetails />} />
+          <Route path="/billing/:id/edit" element={<EditInvoice />} />
+
+          <Route path="/billing/:id/items/new" element={<CreateInvoiceItem />} />
+          <Route path="/billing/:id/items/:itemId/edit" element={<EditInvoiceItem />} />
         </Route>
       </Route>
 
