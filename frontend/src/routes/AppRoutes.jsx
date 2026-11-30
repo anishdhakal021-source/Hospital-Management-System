@@ -48,6 +48,7 @@ import EditInvoiceItem from "../pages/Billing/EditInvoiceItem";
 import MyBills from "../pages/PatientBilling/MyBills";
 import BillPdf from "../pages/PatientBilling/BillPdf";
 import PayBill from "../pages/PatientBilling/PayBill";
+import ESewaCallback from "../pages/PatientBilling/ESewaCallback";
 
 const SectionEntry = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -86,6 +87,16 @@ const AppRoutes = () => {
       <Route path="/contact" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+
+      {/* eSewa redirects the browser here, outside the app layout. */}
+      <Route
+        path="/payment/esewa/success"
+        element={<ESewaCallback />}
+      />
+      <Route
+        path="/payment/esewa/failure"
+        element={<ESewaCallback />}
+      />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>

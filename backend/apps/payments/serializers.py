@@ -7,6 +7,24 @@ from apps.billing.models import Invoice
 from .models import Payment
 
 
+class ESewaInitiateSerializer(serializers.Serializer):
+    invoice_id = serializers.PrimaryKeyRelatedField(
+        source="invoice",
+        queryset=Invoice.objects.all(),
+    )
+
+    amount = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        required=False,
+        min_value=Decimal("0.01"),
+    )
+
+
+class ESewaVerifySerializer(serializers.Serializer):
+    data = serializers.CharField()
+
+
 class PaymentSerializer(serializers.ModelSerializer):
     invoice_id = serializers.PrimaryKeyRelatedField(
         source="invoice",

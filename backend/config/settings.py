@@ -167,3 +167,54 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 ]
+
+
+# eSewa ePay v2 integration
+# ---------------------------------------------------------------------------
+# Defaults below point at the eSewa sandbox and use its public test
+# credentials. Override every value with environment variables before
+# deploying to production.
+# Docs: https://developer.esewa.com.np
+
+ESEWA_ENVIRONMENT = os.environ.get("ESEWA_ENVIRONMENT", "sandbox")
+
+ESEWA_PRODUCT_CODE = os.environ.get(
+    "ESEWA_PRODUCT_CODE",
+    "EPAYTEST",
+)
+
+# Public sandbox secret. Replace with the merchant secret in production.
+ESEWA_SECRET_KEY = os.environ.get(
+    "ESEWA_SECRET_KEY",
+    "8gBm/:&EnhH.1/q",
+)
+
+ESEWA_PAYMENT_URL = os.environ.get(
+    "ESEWA_PAYMENT_URL",
+    "https://rc-epay.esewa.com.np/api/epay/main/v2/form",
+)
+
+ESEWA_STATUS_URL = os.environ.get(
+    "ESEWA_STATUS_URL",
+    "https://rc.esewa.com.np/api/epay/transaction/status/",
+)
+
+ESEWA_HTTP_TIMEOUT = int(
+    os.environ.get("ESEWA_HTTP_TIMEOUT", "15")
+)
+
+# The browser is redirected back to these frontend routes after payment.
+FRONTEND_URL = os.environ.get(
+    "FRONTEND_URL",
+    "http://localhost:5173",
+).rstrip("/")
+
+ESEWA_SUCCESS_URL = os.environ.get(
+    "ESEWA_SUCCESS_URL",
+    f"{FRONTEND_URL}/payment/esewa/success",
+)
+
+ESEWA_FAILURE_URL = os.environ.get(
+    "ESEWA_FAILURE_URL",
+    f"{FRONTEND_URL}/payment/esewa/failure",
+)

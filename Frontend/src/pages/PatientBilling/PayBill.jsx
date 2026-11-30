@@ -7,10 +7,54 @@ import { getInvoice } from "../../services/billingService";
 import {
   createPayment,
   getPayments,
+  initiateESewaPayment,
 } from "../../services/paymentService";
 
 const formatAmount = (value) =>
   `Rs. ${Number(value || 0).toFixed(2)}`;
+
+const formatApiError = (error, fallback) => {
+  const data = error?.response?.data;
+
+  if (data && typeof data === "object") {
+    const messages = Object.entries(data)
+      .map(([field, message]) => {
+        const formattedMessage = Array.isArray(message)
+          ? message.join(", ")
+          : String(message);
+
+        return `${field}: ${formattedMessage}`;
+      })
+      .join(" | ");
+
+    return messages || fallback;
+  }
+
+  return data || fallback;
+};
+
+// eSewa expects a regular form POST from the browser so that the
+// customer is redirected to its payment page.
+const submitESewaForm = ({ payment_url, fields }) => {
+  const form = document.createElement("form");
+
+  form.method = "POST";
+  form.action = payment_url;
+  form.style.display = "none";
+
+  Object.entries(fields).forEach(([name, value]) => {
+    const input = document.createElement("input");
+
+    input.type = "hidden";
+    input.name = name;
+    input.value = value;
+
+    form.appendChild(input);
+  });
+
+  document.body.appendChild(form);
+  form.submit();
+};
 
 const PayBill = () => {
   const { id } = useParams();
@@ -53,7 +97,7 @@ const PayBill = () => {
 
   const values = formData ?? {
     amount: balance > 0 ? balance.toFixed(2) : "",
-    payment_method: "CASH",
+    payment_method: "ESEWA",
     transaction_reference: "",
   };
 
@@ -77,26 +121,34 @@ const PayBill = () => {
     },
 
     onError: (mutationError) => {
-      const data = mutationError?.response?.data;
-
-      if (data && typeof data === "object") {
-        const messages = Object.entries(data)
-          .map(([field, message]) => {
-            const formattedMessage = Array.isArray(message)
-              ? message.join(", ")
-              : String(message);
-
-            return `${field}: ${formattedMessage}`;
-          })
-          .join(" | ");
-
-        setFormError(messages || "Failed to record payment.");
-        return;
-      }
-
-      setFormError(data || "Failed to record payment.");
+      setFormError(
+        formatApiError(
+          mutationError,
+          "Failed to record payment."
+        )
+      );
     },
   });
+
+  const esewaMutation = useMutation({
+    mutationFn: initiateESewaPayment,
+
+    onSuccess: (data) => {
+      submitESewaForm(data);
+    },
+
+    onError: (mutationError) => {
+      setFormError(
+        formatApiError(
+          mutationError,
+          "Failed to start the eSewa payment."
+        )
+      );
+    },
+  });
+
+  const isSubmitting =
+    createMutation.isPending || esewaMutation.isPending;
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -124,6 +176,14 @@ const PayBill = () => {
           balance
         )}.`
       );
+      return;
+    }
+
+    if (values.payment_method === "ESEWA") {
+      esewaMutation.mutate({
+        invoice_id: Number(id),
+        amount,
+      });
       return;
     }
 
@@ -290,30 +350,46 @@ const PayBill = () => {
                 <option value="CASH">Cash</option>
                 <option value="CARD">Card</option>
                 <option value="ONLINE">Online</option>
-                <option value="ESEWA">eSewa</option>
+                <option value="ESEWA">eSewa (Sandbox)</option>
                 <option value="BANK_TRANSFER">Bank Transfer</option>
               </select>
             </div>
 
-            {/* Transaction Reference */}
-            <div>
-              <label
-                htmlFor="transaction_reference"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Transaction Reference (optional)
-              </label>
+            {/* eSewa notice */}
+            {values.payment_method === "ESEWA" && (
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+                <p className="font-medium">
+                  You will be redirected to eSewa (sandbox).
+                </p>
 
-              <input
-                id="transaction_reference"
-                name="transaction_reference"
-                type="text"
-                value={values.transaction_reference}
-                onChange={handleChange}
-                placeholder="e.g. Transaction ID"
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-              />
-            </div>
+                <p className="mt-1">
+                  The payment is only recorded in your bill after
+                  eSewa confirms the transaction.
+                </p>
+              </div>
+            )}
+
+            {/* Transaction Reference */}
+            {values.payment_method !== "ESEWA" && (
+              <div>
+                <label
+                  htmlFor="transaction_reference"
+                  className="mb-2 block text-sm font-medium text-slate-700"
+                >
+                  Transaction Reference (optional)
+                </label>
+
+                <input
+                  id="transaction_reference"
+                  name="transaction_reference"
+                  type="text"
+                  value={values.transaction_reference}
+                  onChange={handleChange}
+                  placeholder="e.g. Transaction ID"
+                  className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                />
+              </div>
+            )}
 
             <div className="flex justify-end gap-3 border-t border-slate-200 pt-5">
               <button
@@ -326,18 +402,20 @@ const PayBill = () => {
 
               <button
                 type="submit"
-                disabled={createMutation.isPending}
+                disabled={isSubmitting}
                 className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {createMutation.isPending ? (
+                {isSubmitting ? (
                   <CreditCard size={17} />
                 ) : (
                   <Save size={17} />
                 )}
 
-                {createMutation.isPending
+                {isSubmitting
                   ? "Processing..."
-                  : "Pay Now"}
+                  : values.payment_method === "ESEWA"
+                    ? "Pay with eSewa"
+                    : "Pay Now"}
               </button>
             </div>
           </form>
