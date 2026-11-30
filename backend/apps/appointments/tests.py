@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import timedelta, timezone as datetime_timezone
 
 from apps.appointments.models import Appointment
 from apps.departments.models import Department
@@ -154,6 +154,69 @@ class AppointmentAPITestCase(APITestCase):
         self.assertEqual(
             response.status_code,
             status.HTTP_400_BAD_REQUEST,
+        )
+
+    def test_patient_cannot_book_past_time_with_non_utc_offset(self):
+        self.authenticate(self.patient_user)
+
+        local_timezone = datetime_timezone(
+            timedelta(hours=5, minutes=45)
+        )
+        past_time = (
+            timezone.now() - timedelta(hours=1)
+        ).astimezone(local_timezone)
+
+        response = self.client.post(
+            self.url,
+            {
+                "patient_id": self.patient.id,
+                "doctor_id": self.doctor.id,
+                "appointment_date": past_time.isoformat(),
+                "reason": "Past local time",
+            },
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+        self.assertIn("appointment_date", response.data)
+        self.assertEqual(
+            Appointment.objects.count(),
+            0,
+        )
+
+    def test_appointment_time_with_offset_is_kept_as_selected(self):
+        self.authenticate(self.patient_user)
+
+        local_timezone = datetime_timezone(
+            timedelta(hours=5, minutes=45)
+        )
+        selected_time = (
+            timezone.now() + timedelta(hours=24)
+        ).astimezone(local_timezone)
+
+        response = self.client.post(
+            self.url,
+            {
+                "patient_id": self.patient.id,
+                "doctor_id": self.doctor.id,
+                "appointment_date": selected_time.isoformat(),
+                "reason": "Offset-aware booking",
+            },
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_201_CREATED,
+        )
+
+        appointment = Appointment.objects.get()
+        self.assertEqual(
+            appointment.appointment_date,
+            selected_time,
         )
 
     def test_unavailable_doctor_cannot_be_booked(self):

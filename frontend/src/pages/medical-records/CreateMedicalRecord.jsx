@@ -18,6 +18,7 @@ const CreateMedicalRecord = () => {
 
   const [formData, setFormData] = useState({
     patient_id: "",
+    doctor_id: "",
     diagnosis: "",
     symptoms: "",
     notes: "",
@@ -150,17 +151,16 @@ const CreateMedicalRecord = () => {
       return;
     }
 
+    if (user?.role !== "DOCTOR" && !formData.doctor_id) {
+      setFormError("Please select a doctor.");
+      return;
+    }
+
     if (!formData.diagnosis.trim()) {
       setFormError("Diagnosis is required.");
       return;
     }
 
-    /*
-     * For doctors, automatically use the logged-in doctor's ID.
-     *
-     * For other roles, doctor_id is not automatically added here.
-     * The backend can continue to enforce the appropriate rules.
-     */
     const payload = {
       patient_id: Number(formData.patient_id),
       diagnosis: formData.diagnosis.trim(),
@@ -168,6 +168,10 @@ const CreateMedicalRecord = () => {
       notes: formData.notes.trim(),
     };
 
+    /*
+     * Doctors always create records under their own profile.
+     * Admin-created records use the doctor selected in the form.
+     */
     if (user?.role === "DOCTOR") {
       if (!currentDoctor?.id) {
         setFormError(
@@ -177,6 +181,8 @@ const CreateMedicalRecord = () => {
       }
 
       payload.doctor_id = Number(currentDoctor.id);
+    } else {
+      payload.doctor_id = Number(formData.doctor_id);
     }
 
     createMutation.mutate(payload);
@@ -184,13 +190,13 @@ const CreateMedicalRecord = () => {
 
   const isLoadingPatients =
     patientsLoading ||
-    (user?.role === "DOCTOR" &&
-      (doctorsLoading || appointmentsLoading));
+    doctorsLoading ||
+    (user?.role === "DOCTOR" && appointmentsLoading);
 
   const hasLoadingError =
     patientsError ||
-    (user?.role === "DOCTOR" &&
-      (doctorsError || appointmentsError));
+    doctorsError ||
+    (user?.role === "DOCTOR" && appointmentsError);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -279,6 +285,52 @@ const CreateMedicalRecord = () => {
               </p>
             )}
         </div>
+
+        {/* Doctor: admins select one; doctors are assigned automatically. */}
+        {user?.role !== "DOCTOR" && (
+          <div>
+            <label
+              htmlFor="doctor_id"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Doctor
+              <span className="ml-1 text-red-500">*</span>
+            </label>
+
+            <select
+              id="doctor_id"
+              name="doctor_id"
+              value={formData.doctor_id}
+              onChange={handleChange}
+              disabled={isLoadingPatients || createMutation.isPending}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-emerald-500 disabled:bg-slate-100"
+            >
+              <option value="">
+                {isLoadingPatients
+                  ? "Loading doctors..."
+                  : "Select a doctor"}
+              </option>
+
+              {doctors.map((doctor) => {
+                const firstName =
+                  doctor.user?.first_name || doctor.username;
+
+                const lastName = doctor.user?.last_name || "";
+
+                const doctorName = `${firstName} ${lastName}`.trim();
+
+                return (
+                  <option key={doctor.id} value={doctor.id}>
+                    {doctorName || `Doctor #${doctor.id}`}
+                    {doctor.specialization
+                      ? ` - ${doctor.specialization}`
+                      : ""}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+        )}
 
         {/* Diagnosis */}
         <div>

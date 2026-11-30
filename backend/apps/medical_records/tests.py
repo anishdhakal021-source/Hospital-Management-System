@@ -203,6 +203,21 @@ class MedicalRecordAPITestCase(APITestCase):
             status.HTTP_201_CREATED,
         )
 
+        record = MedicalRecord.objects.get(
+            id=response.data["id"]
+        )
+
+        self.assertEqual(record.patient, self.patient)
+        self.assertEqual(record.doctor, self.doctor2)
+        self.assertEqual(
+            response.data["patient_id"],
+            self.patient.id,
+        )
+        self.assertEqual(
+            response.data["doctor_id"],
+            self.doctor2.id,
+        )
+
     def test_patient_cannot_create_medical_record(self):
         self.authenticate(self.patient_user)
 
