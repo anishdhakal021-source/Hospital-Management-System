@@ -8,7 +8,7 @@ import {
 import { Link } from "react-router-dom";
 
 import { deleteUser, getUsers } from "../../services/userService";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 const Users = () => {
   // Stores the currently selected role filter

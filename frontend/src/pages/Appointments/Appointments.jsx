@@ -13,7 +13,7 @@ import {
   getAppointments,
   updateAppointment,
 } from "../../services/appointmentService";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 const Appointments = () => {
   const navigate = useNavigate();

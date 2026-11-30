@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -8,7 +8,7 @@ import {
   updateMedicineBatch,
 } from "../../services/medicineService";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 const EditMedicineBatch = () => {
   const { id } = useParams();
@@ -16,14 +16,7 @@ const EditMedicineBatch = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [formData, setFormData] = useState({
-    medicine: "",
-    batch_number: "",
-    expiry_date: "",
-    quantity: "",
-    purchase_price: "",
-    selling_price: "",
-  });
+  const [formChanges, setFormChanges] = useState(null);
 
   const [formError, setFormError] = useState("");
 
@@ -52,18 +45,14 @@ const EditMedicineBatch = () => {
     (item) => Number(item.id) === Number(id)
   );
 
-  useEffect(() => {
-    if (batch) {
-      setFormData({
-        medicine: batch.medicine ?? "",
-        batch_number: batch.batch_number ?? "",
-        expiry_date: batch.expiry_date ?? "",
-        quantity: batch.quantity ?? "",
-        purchase_price: batch.purchase_price ?? "",
-        selling_price: batch.selling_price ?? "",
-      });
-    }
-  }, [batch]);
+  const values = formChanges ?? {
+    medicine: batch?.medicine ?? "",
+    batch_number: batch?.batch_number ?? "",
+    expiry_date: batch?.expiry_date ?? "",
+    quantity: batch?.quantity ?? "",
+    purchase_price: batch?.purchase_price ?? "",
+    selling_price: batch?.selling_price ?? "",
+  };
 
   const updateMutation = useMutation({
     mutationFn: (data) => updateMedicineBatch(id, data),
@@ -93,10 +82,10 @@ const EditMedicineBatch = () => {
   const handleChange = (event) => {
     const { name, value } = event.target;
 
-    setFormData((previous) => ({
-      ...previous,
+    setFormChanges({
+      ...values,
       [name]: value,
-    }));
+    });
   };
 
   const handleSubmit = (event) => {
@@ -105,12 +94,12 @@ const EditMedicineBatch = () => {
     setFormError("");
 
     updateMutation.mutate({
-      medicine: Number(formData.medicine),
-      batch_number: formData.batch_number,
-      expiry_date: formData.expiry_date,
-      quantity: Number(formData.quantity),
-      purchase_price: formData.purchase_price,
-      selling_price: formData.selling_price,
+      medicine: Number(values.medicine),
+      batch_number: values.batch_number,
+      expiry_date: values.expiry_date,
+      quantity: Number(values.quantity),
+      purchase_price: values.purchase_price,
+      selling_price: values.selling_price,
     });
   };
 
@@ -172,7 +161,7 @@ const EditMedicineBatch = () => {
 
           <select
             name="medicine"
-            value={formData.medicine}
+            value={values.medicine}
             onChange={handleChange}
             required
             className="w-full rounded-lg border px-3 py-2"
@@ -196,7 +185,7 @@ const EditMedicineBatch = () => {
           <input
             type="text"
             name="batch_number"
-            value={formData.batch_number}
+            value={values.batch_number}
             onChange={handleChange}
             required
             className="w-full rounded-lg border px-3 py-2"
@@ -212,7 +201,7 @@ const EditMedicineBatch = () => {
           <input
             type="date"
             name="expiry_date"
-            value={formData.expiry_date}
+            value={values.expiry_date}
             onChange={handleChange}
             required
             className="w-full rounded-lg border px-3 py-2"
@@ -228,7 +217,7 @@ const EditMedicineBatch = () => {
           <input
             type="number"
             name="quantity"
-            value={formData.quantity}
+            value={values.quantity}
             onChange={handleChange}
             min="0"
             required
@@ -245,7 +234,7 @@ const EditMedicineBatch = () => {
           <input
             type="number"
             name="purchase_price"
-            value={formData.purchase_price}
+            value={values.purchase_price}
             onChange={handleChange}
             min="0"
             step="0.01"
@@ -263,7 +252,7 @@ const EditMedicineBatch = () => {
           <input
             type="number"
             name="selling_price"
-            value={formData.selling_price}
+            value={values.selling_price}
             onChange={handleChange}
             min="0"
             step="0.01"

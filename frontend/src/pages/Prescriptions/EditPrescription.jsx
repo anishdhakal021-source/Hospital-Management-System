@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   useMutation,
   useQuery,
@@ -17,10 +17,7 @@ function EditPrescription() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [formData, setFormData] = useState({
-    instructions: "",
-    status: "",
-  });
+  const [formChanges, setFormChanges] = useState(null);
 
   const [error, setError] = useState("");
 
@@ -35,15 +32,10 @@ function EditPrescription() {
     enabled: Boolean(id),
   });
 
-  // Fill the form after the prescription is loaded.
-  useEffect(() => {
-    if (prescription) {
-      setFormData({
-        instructions: prescription.instructions || "",
-        status: prescription.status || "",
-      });
-    }
-  }, [prescription]);
+  const values = formChanges ?? {
+    instructions: prescription?.instructions || "",
+    status: prescription?.status || "",
+  };
 
   const updateMutation = useMutation({
     mutationFn: (data) => updatePrescription(id, data),
@@ -75,10 +67,10 @@ function EditPrescription() {
   const handleChange = (event) => {
     const { name, value } = event.target;
 
-    setFormData((previous) => ({
-      ...previous,
+    setFormChanges({
+      ...values,
       [name]: value,
-    }));
+    });
   };
 
   const handleSubmit = (event) => {
@@ -86,8 +78,8 @@ function EditPrescription() {
     setError("");
 
     updateMutation.mutate({
-      instructions: formData.instructions,
-      status: formData.status,
+      instructions: values.instructions,
+      status: values.status,
     });
   };
 
@@ -196,7 +188,7 @@ function EditPrescription() {
             <select
               id="status"
               name="status"
-              value={formData.status}
+              value={values.status}
               onChange={handleChange}
               required
               className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-emerald-500"
@@ -220,7 +212,7 @@ function EditPrescription() {
               id="instructions"
               name="instructions"
               rows="4"
-              value={formData.instructions}
+              value={values.instructions}
               onChange={handleChange}
               placeholder="Enter prescription instructions"
               className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-emerald-500"

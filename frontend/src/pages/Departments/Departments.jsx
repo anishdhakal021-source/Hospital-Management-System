@@ -3,7 +3,7 @@ import { useQuery,useMutation, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw, Building2 } from "lucide-react";
 
 import { getDepartments, deleteDepartment } from "../../services/departmentService";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 const Departments = () => {
   const { user } = useAuth();

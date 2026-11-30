@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw, Pill, Plus, Trash2 } from "lucide-react";
 
 import { getMedicines, deleteMedicine } from "../../services/medicineService";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import { useNavigate, Link } from "react-router-dom";
 import { updateMedicine } from "../../services/medicineService";
 

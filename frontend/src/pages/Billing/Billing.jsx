@@ -4,7 +4,7 @@ import { RefreshCw, Receipt } from "lucide-react";
 
 import { deleteInvoice, getInvoices } from "../../services/billingService";
 import { getPatients } from "../../services/patientService";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 const getPatientName = (patient) => {
   const fullName = `${patient.first_name || ""} ${

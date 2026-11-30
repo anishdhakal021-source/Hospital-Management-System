@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -12,11 +12,7 @@ const EditDepartment = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    is_active: true,
-  });
+  const [formChanges, setFormChanges] = useState(null);
 
   const [formError, setFormError] = useState("");
 
@@ -30,15 +26,11 @@ const EditDepartment = () => {
     queryFn: () => getDepartment(id),
   });
 
-  useEffect(() => {
-    if (department) {
-      setFormData({
-        name: department.name || "",
-        description: department.description || "",
-        is_active: department.is_active,
-      });
-    }
-  }, [department]);
+  const values = formChanges ?? {
+    name: department?.name || "",
+    description: department?.description || "",
+    is_active: department?.is_active ?? true,
+  };
 
   const mutation = useMutation({
     mutationFn: (data) => updateDepartment(id, data),
@@ -78,25 +70,25 @@ const EditDepartment = () => {
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;
 
-    setFormData((previous) => ({
-      ...previous,
+    setFormChanges({
+      ...values,
       [name]: type === "checkbox" ? checked : value,
-    }));
+    });
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
     setFormError("");
 
-    if (!formData.name.trim()) {
+    if (!values.name.trim()) {
       setFormError("Department name is required.");
       return;
     }
 
     mutation.mutate({
-      name: formData.name.trim(),
-      description: formData.description.trim(),
-      is_active: formData.is_active,
+      name: values.name.trim(),
+      description: values.description.trim(),
+      is_active: values.is_active,
     });
   };
 
@@ -159,7 +151,7 @@ const EditDepartment = () => {
             id="name"
             name="name"
             type="text"
-            value={formData.name}
+            value={values.name}
             onChange={handleChange}
             disabled={mutation.isPending}
             className="w-full rounded-lg border border-slate-300 px-4 py-2.5 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
@@ -178,7 +170,7 @@ const EditDepartment = () => {
             id="description"
             name="description"
             rows={4}
-            value={formData.description}
+            value={values.description}
             onChange={handleChange}
             disabled={mutation.isPending}
             className="w-full rounded-lg border border-slate-300 px-4 py-2.5 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
@@ -189,7 +181,7 @@ const EditDepartment = () => {
           <input
             type="checkbox"
             name="is_active"
-            checked={formData.is_active}
+            checked={values.is_active}
             onChange={handleChange}
             disabled={mutation.isPending}
             className="h-4 w-4 rounded border-slate-300"

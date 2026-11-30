@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, AlertCircle, RefreshCw, Plus} from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
-import {useAuth } from "../../context/AuthContext"
+import {useAuth } from "../../context/useAuth"
 
 import { getPrescription,getPrescriptionItems, deletePrescriptionItem, deletePrescription } from "../../services/prescriptionService";
 

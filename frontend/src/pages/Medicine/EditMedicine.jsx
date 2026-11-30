@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, Save } from "lucide-react";
 import {
   useMutation,
@@ -14,14 +14,7 @@ const EditMedicine = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [formData, setFormData] = useState({
-    name: "",
-    generic_name: "",
-    category: "",
-    manufacturer: "",
-    description: "",
-    is_active: true,
-  });
+  const [formChanges, setFormChanges] = useState(null);
 
   const [formError, setFormError] = useState("");
 
@@ -35,18 +28,14 @@ const EditMedicine = () => {
     enabled: !!id,
   });
 
-  useEffect(() => {
-    if (medicine) {
-      setFormData({
-        name: medicine.name || "",
-        generic_name: medicine.generic_name || "",
-        category: medicine.category || "",
-        manufacturer: medicine.manufacturer || "",
-        description: medicine.description || "",
-        is_active: medicine.is_active,
-      });
-    }
-  }, [medicine]);
+  const values = formChanges ?? {
+    name: medicine?.name || "",
+    generic_name: medicine?.generic_name || "",
+    category: medicine?.category || "",
+    manufacturer: medicine?.manufacturer || "",
+    description: medicine?.description || "",
+    is_active: medicine?.is_active ?? true,
+  };
 
   const updateMutation = useMutation({
     mutationFn: (medicineData) =>
@@ -81,28 +70,28 @@ const EditMedicine = () => {
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;
 
-    setFormData((previous) => ({
-      ...previous,
+    setFormChanges({
+      ...values,
       [name]: type === "checkbox" ? checked : value,
-    }));
+    });
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
     setFormError("");
 
-    if (!formData.name.trim()) {
+    if (!values.name.trim()) {
       setFormError("Medicine name is required.");
       return;
     }
 
     updateMutation.mutate({
-      name: formData.name.trim(),
-      generic_name: formData.generic_name.trim(),
-      category: formData.category.trim(),
-      manufacturer: formData.manufacturer.trim(),
-      description: formData.description.trim(),
-      is_active: formData.is_active,
+      name: values.name.trim(),
+      generic_name: values.generic_name.trim(),
+      category: values.category.trim(),
+      manufacturer: values.manufacturer.trim(),
+      description: values.description.trim(),
+      is_active: values.is_active,
     });
   };
 
@@ -176,7 +165,7 @@ const EditMedicine = () => {
               id="name"
               name="name"
               type="text"
-              value={formData.name}
+              value={values.name}
               onChange={handleChange}
               className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
@@ -194,7 +183,7 @@ const EditMedicine = () => {
               id="generic_name"
               name="generic_name"
               type="text"
-              value={formData.generic_name}
+              value={values.generic_name}
               onChange={handleChange}
               className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
@@ -213,7 +202,7 @@ const EditMedicine = () => {
                 id="category"
                 name="category"
                 type="text"
-                value={formData.category}
+                value={values.category}
                 onChange={handleChange}
                 className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
@@ -231,7 +220,7 @@ const EditMedicine = () => {
                 id="manufacturer"
                 name="manufacturer"
                 type="text"
-                value={formData.manufacturer}
+                value={values.manufacturer}
                 onChange={handleChange}
                 className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
@@ -250,7 +239,7 @@ const EditMedicine = () => {
               id="description"
               name="description"
               rows={4}
-              value={formData.description}
+              value={values.description}
               onChange={handleChange}
               className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
@@ -260,7 +249,7 @@ const EditMedicine = () => {
             <input
               type="checkbox"
               name="is_active"
-              checked={formData.is_active}
+              checked={values.is_active}
               onChange={handleChange}
               className="h-4 w-4 rounded border-gray-300"
             />
