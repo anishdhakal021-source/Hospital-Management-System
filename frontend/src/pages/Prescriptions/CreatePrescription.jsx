@@ -3,11 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, ArrowLeft, Save } from "lucide-react";
 
-import { useAuth } from "../../context/AuthContext";
-import {
-  createPrescription,
-  getPrescriptions,
-} from "../../services/prescriptionService";
+import { useAuth } from "../../context/useAuth";
+import { createPrescription } from "../../services/prescriptionService";
 import { getPatients } from "../../services/patientService";
 import { getDoctors } from "../../services/doctorService";
 import { getAppointments } from "../../services/appointmentService";
@@ -65,21 +62,37 @@ const CreatePrescription = () => {
   });
 
   // Convert possible API response formats into arrays.
-  const patientsList = Array.isArray(patients)
-    ? patients
-    : patients?.results || [];
+  const patientsList = useMemo(
+    () =>
+      Array.isArray(patients)
+        ? patients
+        : patients?.results || [],
+    [patients]
+  );
 
-  const doctorsList = Array.isArray(doctors)
-    ? doctors
-    : doctors?.results || [];
+  const doctorsList = useMemo(
+    () =>
+      Array.isArray(doctors)
+        ? doctors
+        : doctors?.results || [],
+    [doctors]
+  );
 
-  const appointmentsList = Array.isArray(appointments)
-    ? appointments
-    : appointments?.results || [];
+  const appointmentsList = useMemo(
+    () =>
+      Array.isArray(appointments)
+        ? appointments
+        : appointments?.results || [],
+    [appointments]
+  );
 
-  const medicalRecordsList = Array.isArray(medicalRecords)
-    ? medicalRecords
-    : medicalRecords?.results || [];
+  const medicalRecordsList = useMemo(
+    () =>
+      Array.isArray(medicalRecords)
+        ? medicalRecords
+        : medicalRecords?.results || [],
+    [medicalRecords]
+  );
 
   /*
    * Find the logged-in doctor's profile.

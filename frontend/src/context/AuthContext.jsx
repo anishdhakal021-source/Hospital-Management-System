@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   loginUser,
   registerUser,
@@ -11,7 +11,7 @@ import {
   clearAuthData,
 } from "../features/auth/authUtils";
 
-const AuthContext = createContext(null);
+import { AuthContext } from "./authContextStore";
 
 export const AuthProvider = ({ children }) => {
   const [accessToken, setAccessToken] = useState(getAccessToken());
@@ -113,8 +113,4 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => {
-  return useContext(AuthContext);
 };

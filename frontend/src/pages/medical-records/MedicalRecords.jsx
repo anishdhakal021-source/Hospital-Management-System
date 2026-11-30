@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FileText, RefreshCw } from "lucide-react";
 import {useNavigate} from "react-router-dom"
 import { getMedicalRecords } from "../../services/medicalRecordService";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 const MedicalRecords = () => {
   const navigate = useNavigate();

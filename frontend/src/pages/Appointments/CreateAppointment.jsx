@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, CalendarDays, Loader2 } from "lucide-react";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import { getDoctors } from "../../services/doctorService";
 import { getPatients } from "../../services/patientService";
 import { createAppointment } from "../../services/appointmentService";

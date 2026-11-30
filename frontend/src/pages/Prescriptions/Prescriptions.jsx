@@ -3,7 +3,7 @@ import { FileText, Plus, RefreshCw, AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { getPrescriptions } from "../../services/prescriptionService";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 const Prescriptions = () => {
   const navigate = useNavigate();

@@ -6,7 +6,7 @@ import {
   createMedicineBatch,
   getMedicines,
 } from "../../services/medicineService";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 const CreateMedicineBatch = () => {
   const { user } = useAuth();
