@@ -13,7 +13,6 @@ import {
   Building2,
   FileText,
   Package,
-  CreditCard,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -30,9 +29,7 @@ const navigationByRole = {
     { label: "Appointments", path: "/appointments", icon: CalendarDays },
     { label: "Medical Records", path: "/medical-records", icon: FileText },
     { label: "Prescriptions", path: "/prescriptions", icon: Pill },
-    { label: "Pharmacy", path: "/pharmacy", icon: Package },
     { label: "Billing", path: "/billing", icon: Receipt },
-    { label: "Payments", path: "/payments", icon: CreditCard },
   ],
 
   DOCTOR: [
@@ -61,7 +58,6 @@ const navigationByRole = {
   ACCOUNTANT: [
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
     { label: "Billing", path: "/billing", icon: Receipt },
-    { label: "Payments", path: "/payments", icon: CreditCard },
   ],
 
   PATIENT: [
@@ -69,6 +65,7 @@ const navigationByRole = {
     { label: "My Appointments", path: "/appointments", icon: CalendarDays },
     { label: "My Medical Records", path: "/medical-records", icon: FileText },
     { label: "My Prescriptions", path: "/prescriptions", icon: Pill },
+    { label: "My Bills", path: "/my-bills", icon: Receipt },
   ],
 };
 
