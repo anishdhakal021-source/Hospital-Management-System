@@ -45,6 +45,9 @@ import InvoiceDetails from "../pages/Billing/InvoiceDetails";
 import EditInvoice from "../pages/Billing/EditInvoice";
 import CreateInvoiceItem from "../pages/Billing/CreateInvoiceItem";
 import EditInvoiceItem from "../pages/Billing/EditInvoiceItem";
+import MyBills from "../pages/PatientBilling/MyBills";
+import BillPdf from "../pages/PatientBilling/BillPdf";
+import PayBill from "../pages/PatientBilling/PayBill";
 
 const SectionEntry = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -136,6 +139,10 @@ const AppRoutes = () => {
 
           <Route path="/billing/:id/items/new" element={<CreateInvoiceItem />} />
           <Route path="/billing/:id/items/:itemId/edit" element={<EditInvoiceItem />} />
+
+          <Route path="/my-bills" element={<MyBills />} />
+          <Route path="/my-bills/:id" element={<BillPdf />} />
+          <Route path="/my-bills/:id/pay" element={<PayBill />} />
         </Route>
       </Route>
 

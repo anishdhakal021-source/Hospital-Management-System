@@ -1,28 +1,56 @@
 from django.db import transaction
 from rest_framework import generics
-
-from apps.billing.models import Invoice
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import IsAuthenticated
 
 from .models import Payment
 from .permissions import CanManagePayments
 from .serializers import PaymentSerializer
 
 
-class PaymentListCreateView(generics.ListCreateAPIView):
-    queryset = Payment.objects.select_related(
-        "invoice",
-        "invoice__patient",
-    ).all()
+PATIENT_READ_METHODS = {"GET", "HEAD", "OPTIONS"}
+PATIENT_PAYMENT_METHODS = PATIENT_READ_METHODS | {"POST"}
 
+
+class PaymentListCreateView(generics.ListCreateAPIView):
     serializer_class = PaymentSerializer
-    permission_classes = [CanManagePayments]
+
+    def get_queryset(self):
+        queryset = Payment.objects.select_related(
+            "invoice",
+            "invoice__patient",
+        ).all()
+        user = self.request.user
+
+        if getattr(user, "role", None) == "PATIENT":
+            return queryset.filter(invoice__patient__user=user)
+
+        return queryset
+
+    def get_permissions(self):
+        if (
+            self.request.method in PATIENT_PAYMENT_METHODS
+            and getattr(self.request.user, "role", None) == "PATIENT"
+        ):
+            return [IsAuthenticated()]
+
+        return [CanManagePayments()]
 
     def perform_create(self, serializer):
+        invoice = serializer.validated_data["invoice"]
+
+        if (
+            self.request.user.role == "PATIENT"
+            and invoice.patient.user_id != self.request.user.id
+        ):
+            raise PermissionDenied(
+                "You can only pay your own invoices."
+            )
+
         with transaction.atomic():
             payment = serializer.save()
 
             self.update_invoice_status(payment.invoice)
-
 
     def update_invoice_status(self, invoice):
         paid_amount = sum(
@@ -43,13 +71,28 @@ class PaymentListCreateView(generics.ListCreateAPIView):
 
 
 class PaymentDetailView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Payment.objects.select_related(
-        "invoice",
-        "invoice__patient",
-    ).all()
-
     serializer_class = PaymentSerializer
-    permission_classes = [CanManagePayments]
+
+    def get_queryset(self):
+        queryset = Payment.objects.select_related(
+            "invoice",
+            "invoice__patient",
+        ).all()
+        user = self.request.user
+
+        if getattr(user, "role", None) == "PATIENT":
+            return queryset.filter(invoice__patient__user=user)
+
+        return queryset
+
+    def get_permissions(self):
+        if (
+            self.request.method in PATIENT_READ_METHODS
+            and getattr(self.request.user, "role", None) == "PATIENT"
+        ):
+            return [IsAuthenticated()]
+
+        return [CanManagePayments()]
 
     def perform_update(self, serializer):
         with transaction.atomic():
