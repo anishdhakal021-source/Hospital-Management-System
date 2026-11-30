@@ -8,6 +8,14 @@ import { getDoctors } from "../../services/doctorService";
 import { getPatients } from "../../services/patientService";
 import { createAppointment } from "../../services/appointmentService";
 
+const toLocalDateTimeInputValue = (date) => {
+  const pad = (value) => String(value).padStart(2, "0");
+
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+    date.getDate()
+  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
 const CreateAppointment = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -125,10 +133,26 @@ const CreateAppointment = () => {
       return;
     }
 
+    const selectedDateTime = new Date(
+      formData.appointment_date
+    );
+
+    if (Number.isNaN(selectedDateTime.getTime())) {
+      setFormError("Please enter a valid date and time.");
+      return;
+    }
+
+    if (selectedDateTime.getTime() <= Date.now()) {
+      setFormError(
+        "Appointment date and time must be in the future."
+      );
+      return;
+    }
+
     createMutation.mutate({
       patient_id: Number(selectedPatientId),
       doctor_id: Number(formData.doctor_id),
-      appointment_date: formData.appointment_date,
+      appointment_date: selectedDateTime.toISOString(),
       reason: formData.reason,
     });
   };
@@ -307,7 +331,7 @@ const CreateAppointment = () => {
               type="datetime-local"
               value={formData.appointment_date}
               onChange={handleChange}
-              min={new Date().toISOString().slice(0, 16)}
+              min={toLocalDateTimeInputValue(new Date())}
               className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
